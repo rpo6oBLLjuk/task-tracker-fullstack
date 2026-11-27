@@ -1,0 +1,35 @@
+services:
+  tasktracker_aspnet:
+    image: ${DOCKER_REGISTRY-}tasktrackeraspnet
+    build:
+      context: TaskTracker_ASPnet
+      dockerfile: Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Host=postgres;Port=5432;Database=TaskTrackerDb;Username=postgres;Password=postgres
+      - Jwt__Key=SuperSecretKeyForTaskTrackerJwtAuth2026!
+    depends_on:
+      - postgres
+
+  client:
+    image: ${DOCKER_REGISTRY-}tasktrackerclient
+    build:
+      context: client
+      dockerfile: Dockerfile
+    ports:
+      - "3000:80"
+    depends_on:
+      - tasktracker_aspnet
+
+  postgres:
+    image: postgres:17-alpine
+    container_name: tasktracker-postgres
+    environment:
+      - POSTGRES_DB=TaskTrackerDb
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
